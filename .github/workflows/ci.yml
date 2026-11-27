@@ -1,0 +1,42 @@
+name: API Test Suite & Metrics Verification
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate-and-generate:
+    name: Validate Postman Collection & Rebuild Metrics Chart
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: pip install matplotlib
+
+      - name: Validate JSON Syntax of Postman Artifacts
+        run: |
+          python -m json.tool postman/Panda-Lite_API-Tests.postman_collection.json > /dev/null
+          python -m json.tool postman/environment.template.json > /dev/null
+          echo "All Postman collections and environment templates are valid JSON."
+
+      - name: Rebuild Metrics Chart from CSV Datasets
+        run: python tools/make_chart.py
+
+      - name: Archive Test Results & Evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results-and-evidence
+          path: |
+            results/
+            evidence/
+          retention-days: 14

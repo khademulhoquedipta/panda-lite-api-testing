@@ -1,0 +1,9 @@
+{
+  "restaurantId": "{{restaurant_id}}",
+  "items": [
+    {
+      "menuItemId": "{{menu_item_id}}",
+      "quantity": 1
+    }
+  ]
+}

@@ -1,0 +1,3260 @@
+﻿{
+  "info": {
+    "_postman_id": "8c342158-bfca-4e5b-9cf7-b5903e9e173e",
+    "name": "Panda-Lite API Testing - D5",
+    "description": "Starter harness for the STQA Panda-Lite system testing assignment. Infrastructure only: variables, tracking header, auth flow, and endpoint shells from documentation.md. Test cases, assertions, and defect analysis are your own work.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57791052",
+    "_collection_link": "https://go.postman.co/collection/57792110-8c342158-bfca-4e5b-9cf7-b5903e9e173e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Internal",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/_internal/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "_internal",
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect DB State",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200 and body has users\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.have.property(\"users\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/_internal/db-state",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "_internal",
+                "db-state"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Database",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Reset successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql(\"reset\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/_internal/reset-database",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "_internal",
+                "reset-database"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Register Customer (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Registration returns 201 and a user id\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.collectionVariables.set(\"alice_id\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Rider\",\n  \"email\": \"d5-alice@test.local\",\n  \"password\": \"pass123\",\n  \"role\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Restaurant Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Registration returns 201 and a user id\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.collectionVariables.set(\"restaurant_owner_id\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dhaka Biryani House\",\n  \"email\": \"d5-restaurant@test.local\",\n  \"password\": \"pass123\",\n  \"role\": \"restaurant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register Rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Registration returns 201 and a user id\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.be.undefined;",
+                  "    pm.collectionVariables.set(\"rider_id\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Rider\",\n  \"email\": \"d5-rider@test.local\",\n  \"password\": \"pass123\",\n  \"role\": \"rider\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Customer (Alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login returns 200 and a token\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.token).to.not.be.undefined;",
+                  "    pm.collectionVariables.set(\"customer_token\", jsonData.token);",
+                  "    pm.collectionVariables.set(\"access_token\", jsonData.token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"d5-alice@test.local\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Restaurant Owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login returns 200 and a token\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.token).to.not.be.undefined;",
+                  "    pm.collectionVariables.set(\"restaurant_token\", jsonData.token);",
+                  "    pm.collectionVariables.set(\"access_token\", jsonData.token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"d5-restaurant@test.local\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login returns 200 and a token\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.token).to.not.be.undefined;",
+                  "    pm.collectionVariables.set(\"rider_token\", jsonData.token);",
+                  "    pm.collectionVariables.set(\"access_token\", jsonData.token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"d5-rider@test.local\",\n  \"password\": \"pass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Restaurants",
+      "item": [
+        {
+          "name": "List Restaurants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has restaurants array\", function () {",
+                  "    pm.expect(pm.response.json().restaurants).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"All returned restaurants are open\", function () {",
+                  "    pm.response.json().restaurants.forEach(function (r) {",
+                  "        pm.expect(r.isOpen).to.eql(true);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/restaurants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "restaurants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has restaurant id and name\", function () {",
+                  "    var r = pm.response.json();",
+                  "    pm.expect(r.id).to.not.be.undefined;",
+                  "    pm.expect(r.name).to.be.a(\"string\");",
+                  "    pm.expect(r.isOpen).to.be.a(\"boolean\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/restaurants/{{restaurant_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurant_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"New restaurant is open by default\", function () {",
+                  "    var r = pm.response.json();",
+                  "    pm.expect(r.id).to.not.be.undefined;",
+                  "    pm.expect(r.isOpen).to.eql(true);",
+                  "});",
+                  "",
+                  "if (pm.response.json().id) {",
+                  "    pm.collectionVariables.set(\"restaurant_id\", pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dhaka Biryani House\",\n  \"address\": \"House 12, Road 5, Dhanmondi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/restaurants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "restaurants"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Restaurant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isOpen\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/restaurants/{{restaurant_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurant_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Menu",
+      "item": [
+        {
+          "name": "List Menu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// NOTE: Since the 2026-08-28 update, this endpoint returns",
+                  "// { \"menuItems\": [...], \"_lab\": {...} } - see the announcement.",
+                  "// Use pm.response.json().menuItems instead of pm.response.json().",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/restaurants/{{restaurant_id}}/menu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurant_id}}",
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Menu Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 201\", function () {",
+                  "//     pm.response.to.have.status(201);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chicken Biryani\",\n  \"price\": 250,\n  \"stockQuantity\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/restaurants/{{restaurant_id}}/menu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "restaurants",
+                "{{restaurant_id}}",
+                "menu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Menu Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 275,\n  \"stockQuantity\": 15,\n  \"isAvailable\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/menu-items/{{menu_item_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "menu-items",
+                "{{menu_item_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Orders",
+      "item": [
+        {
+          "name": "Place Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 201\", function () {",
+                  "//     pm.response.to.have.status(201);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurantId\": \"{{restaurant_id}}\",\n  \"items\": [\n    { \"menuItemId\": \"{{menu_item_id}}\", \"quantity\": 2 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order Timeline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// NOTE: Since the 2026-08-28 update, list endpoints return an object",
+                  "// e.g. { \"timeline\": [...], \"_lab\": {...} }. Use pm.response.json().timeline.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_id}}/timeline",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_id}}",
+                "timeline"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Available Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has orders array\", function () {",
+                  "    var data = pm.response.json();",
+                  "    pm.expect(data.orders).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"All orders are ready_for_pickup with no rider\", function () {",
+                  "    pm.response.json().orders.forEach(function (order) {",
+                  "        pm.expect(order.status).to.eql(\"ready_for_pickup\");",
+                  "        pm.expect(order.riderId).to.eql(null);",
+                  "    });",
+                  "});",
+                  "",
+                  "if (pm.response.json().orders && pm.response.json().orders.length > 0) {",
+                  "    pm.collectionVariables.set(\"order_id\", pm.response.json().orders[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/available",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "available"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Claim Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_id}}/claim",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_id}}",
+                "claim"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_id}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Changed my mind\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/{{order_id}}/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "{{order_id}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// TODO: Write your own test assertion for this endpoint.",
+                  "// NOTE: Since the 2026-08-28 update, list endpoints return an object",
+                  "// e.g. { \"orders\": [...], \"_lab\": {...} }. Use pm.response.json().orders.",
+                  "// Example (uncomment and adapt):",
+                  "// pm.test(\"Status code is 200\", function () {",
+                  "//     pm.response.to.have.status(200);",
+                  "// });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-STQA-Key",
+                "value": "{{MY_STQA_SECRET_KEY}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Ratings",
+      "item": [
+        {
+          "name": "member 2-D",
+          "item": [
+            {
+              "name": "rider and order d-2",
+              "item": [
+                {
+                  "name": "auth/log rider",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "X-STQA-Key",
+                        "value": "{{X-STQA-KEY}}",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n    \"name\": \"Test Rider\",\r\n    \"email\": \"test.rider@test.com\",\r\n    \"password\": \"pass123\",\r\n    \"role\": \"rider\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{BASE_URL}}/auth/register",
+                      "host": [
+                        "{{BASE_URL}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "register"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "customer loigin",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "var response = pm.response.json();\r",
+                          "pm.environment.set(\"customer_token\", response.token);"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {},
+                        "requests": {}
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "X-STQA-Key",
+                        "value": "{{X-STQA-KEY}}",
+                        "type": "text"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\r\n    \"email\": \"kh.customer@test.com\",\r\n    \"password\": \"pass123\"\r\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{BASE_URL}}/auth/login",
+                      "host": [
+                        "{{BASE_URL}}"
+                      ],
+                      "path": [
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ]
+            },
+            {
+              "name": "register as a restro",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC | Register restaurant 201\", function() {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}.{{customer_token}}.xf99Q2Ghf7ApmjxoDH0xHLqyY4Wq_FoAycwTo8BLUfk",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"name\": \"Dipto111 Restaurant\",\r\n  \"email\": \"dipto.111restaurant@test.com\",\r\n  \"password\": \"pass123\",\r\n  \"role\": \"restaurant\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/auth/register",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "log in as a restro",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var response = pm.response.json();\r",
+                      "if(response.token) {\r",
+                      "    pm.environment.set(\"baerer token\", response.token);\r",
+                      "}\r",
+                      "pm.test(\"TC | Login restaurant 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "    pm.expect(response.token).to.exist;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customer_token}}.{{customer_token}}.xf99Q2Ghf7ApmjxoDH0xHLqyY4Wq_FoAycwTo8BLUfk",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"email\": \"dipto.111restaurant@test.com\",\r\n    \"password\": \"pass123\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/auth/login",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "restro",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "\r",
+                      "var response = pm.response.json();\r",
+                      "if(response.id) {\r",
+                      "    pm.environment.set(\"restaurant_id\", response.id);\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Dipto Restaurant23\",\r\n    \"address\": \"House 12, Dhanmondi, Dhaka\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "menu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var response = pm.response.json();\r",
+                      "if(response.id) {\r",
+                      "    pm.environment.set(\"menu_item_id\", response.id);\r",
+                      "}\r",
+                      "pm.test(\"TC | Create menu item 201\", function() {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "    pm.expect(response.id).to.exist;\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Chicken Biryani\",\r\n    \"price\": 250,\r\n    \"stockQuantity\": 20\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "get manu valid",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var response = pm.response.json();\r",
+                      "\r",
+                      "pm.test(\"TC-01 | Status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-01 | Response has menuItems array\", function() {\r",
+                      "    pm.expect(response).to.have.property(\"menuItems\");\r",
+                      "    pm.expect(response.menuItems).to.be.an(\"array\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-01 | Menu item has required fields\", function() {\r",
+                      "    var item = response.menuItems[0];\r",
+                      "    pm.expect(item).to.have.property(\"id\");\r",
+                      "    pm.expect(item).to.have.property(\"name\");\r",
+                      "    pm.expect(item).to.have.property(\"price\");\r",
+                      "    pm.expect(item).to.have.property(\"stockQuantity\");\r",
+                      "    pm.expect(item).to.have.property(\"isAvailable\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "restaurent not found",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-03 | Status 404\", function() {\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-03 | Error is Restaurant not found\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"Restaurant not found\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/invalid-id-123/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "invalid-id-123",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "missing name ,manu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-04 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-04 | Error is name and price required\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"name and price are required\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"price\": 250,\r\n    \"stockQuantity\": 20\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "missing price",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-05 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-05 | Error is name and price required\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"name and price are required\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Chicken Biryani\",\r\n    \"stockQuantity\": 20\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "missing stock quantity",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-06 | Status 201\", function() {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-06 | stockQuantity defaults to 0\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.stockQuantity).to.eql(0);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-06 | isAvailable is false when stock 0\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.isAvailable).to.eql(false);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Chicken Biryani\",\r\n    \"price\": 250\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "manu neg price",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-07 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-07 | Error is non-negative\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"price and stockQuantity must be non-negative\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"Chicken Biryani\",\r\n    \"price\": -100,\r\n    \"stockQuantity\": 20\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "short pass register for restro",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-08 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-08 | Short password rejected\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"Password must be at least 6 characters long\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"diptaa User\",\r\n    \"email\": \"kh shortpass@test.com\",\r\n    \"password\": \"abc11\",\r\n    \"role\": \"restaurant\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/auth/register",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid email formet",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-09 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-09 | Invalid email rejected\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json).to.have.property(\"error\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"kh User\",\r\n    \"email\": \"invalidemail\",\r\n    \"password\": \"pass1234\",\r\n    \"role\": \"restaurant\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/auth/register",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid food menu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-10 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-10 | Invalid name rejected\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json).to.have.property(\"error\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"name\": \"ice and fire\",\r\n    \"price\": 0,\r\n    \"stockQuantity\": 20\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "neg price menu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-11 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-11 | Error is non-negative\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"price and stockQuantity must be non-negative\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"menu_item_id\", \"709abfb2-4a0c-424d-b950-75c74a7e688b\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"price\": -100\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/menu-items/{{menu_item_id}}",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "menu-items",
+                    "{{menu_item_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "negative stock",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-12 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-12 | Error is non-negative\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"price and stockQuantity must be non-negative\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"menu_item_id\", \"709abfb2-4a0c-424d-b950-75c74a7e688b\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"stockQuantity\": -10\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/menu-items/{{menu_item_id}}",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "menu-items",
+                    "{{menu_item_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "place order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var response = pm.response.json();\r",
+                      "if(response.orders) {\r",
+                      "    pm.environment.set(\"order_id\", response.orders[0].id);\r",
+                      "} else {\r",
+                      "    pm.environment.set(\"order_id\", response.id);\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"order_id\", \"10fe91c8-a2fb-4e07-bbfa-899243b4e446\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"restaurantId\": \"620888d7-8ac7-476e-9be2-c73e1259ba8a\",\r\n    \"items\": [\r\n        {\r\n            \"menuItemId\": \"709abfb2-4a0c-424d-b950-75c74a7e688b\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "hash exposed",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-13 | Status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-13 | passwordHash not exposed\", function() {\r",
+                      "    var body = pm.response.text();\r",
+                      "    pm.expect(body).to.not.include(\"passwordHash\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"order_id\", \"f89688ee-5743-45b5-8a2f-524f71101cb1\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"status\": \"accepted\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders/{{order_id}}/status",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{order_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET menu sort desc",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-14 | Status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-14 | Items sorted descending\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    var items = json.menuItems;\r",
+                      "    for(var i = 0; i < items.length - 1; i++) {\r",
+                      "        pm.expect(new Date(items[i].createdAt).getTime())\r",
+                      "            .to.be.at.least(new Date(items[i+1].createdAt).getTime());\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu?sort_by=desc",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort_by",
+                      "value": "desc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sort Ascending GET menu",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-15 | Status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-15 | Items sorted ascending\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    var items = json.menuItems;\r",
+                      "    for(var i = 0; i < items.length - 1; i++) {\r",
+                      "        pm.expect(new Date(items[i].createdAt).getTime())\r",
+                      "            .to.be.at.most(new Date(items[i+1].createdAt).getTime());\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"restaurant_id\", \"620888d7-8ac7-476e-9be2-c73e1259ba8a\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/restaurants/{{restaurant_id}}/menu?sort_by=asc",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "restaurants",
+                    "{{restaurant_id}}",
+                    "menu"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort_by",
+                      "value": "asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place Order Successfully",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "var response = pm.response.json();\r",
+                      "if(response.orders) {\r",
+                      "    pm.environment.set(\"order_id\", response.orders[0].id);\r",
+                      "}\r",
+                      "\r",
+                      "pm.test(\"TC-16 | Status 201\", function() {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-16 | Order status is placed\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    var order = json.orders ? json.orders[0] : json;\r",
+                      "    pm.expect(order.status).to.eql(\"placed\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"restaurantId\": \"620888d7-8ac7-476e-9be2-c73e1259ba8a\",\r\n    \"items\": [\r\n        {\r\n            \"menuItemId\": \"709abfb2-4a0c-424d-b950-75c74a7e688b\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "place order no token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-17 | Status 401\", function() {\r",
+                      "    pm.response.to.have.status(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-17 | Error is Missing token\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"Missing token\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"stockQuantity\": 50\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place Order Restaurant Not Found",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-18 | Status 404\", function() {\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-18 | Error is Restaurant not found\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"Restaurant not found\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"restaurantId\": \"invalid-restaurant-id\",\r\n    \"items\": [\r\n        {\r\n            \"menuItemId\": \"709abfb2-4a0c-424d-b950-75c74a7e688b\",\r\n            \"quantity\": 1\r\n        }\r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Place Order Missing Items",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-19 | Status 400\", function() {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-19 | Error is items required\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.error).to.eql(\"restaurantId and at least one item are required\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"restaurantId\": \"620888d7-8ac7-476e-9be2-c73e1259ba8a\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "cancel order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC-20 | Status 200\", function() {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-20 | Order status is cancelled\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.status).to.eql(\"cancelled\");\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC-20 | Cancellation fee is 0\", function() {\r",
+                      "    var json = pm.response.json();\r",
+                      "    pm.expect(json.cancellationFee).to.eql(0);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"order_id\", \"af0c4c2b-cf9c-438d-b30b-93fd3fc46b00\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{baerer token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "X-STQA-Key",
+                    "value": "{{STQA-KEY}}"
+                  },
+                  {
+                    "key": "X-STQA-KEY",
+                    "value": "{{X-STQA-KEY}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"reason\": \"Changed my mind\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BASE_URL}}/orders/{{order_id}}/cancel",
+                  "host": [
+                    "{{BASE_URL}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{order_id}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "{{BASE_URL}}"
+    },
+    {
+      "key": "MY_STQA_SECRET_KEY",
+      "value": "{{X-STQA-KEY}}"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "customer_token",
+      "value": ""
+    },
+    {
+      "key": "restaurant_token",
+      "value": ""
+    },
+    {
+      "key": "rider_token",
+      "value": ""
+    },
+    {
+      "key": "alice_id",
+      "value": ""
+    },
+    {
+      "key": "restaurant_owner_id",
+      "value": ""
+    },
+    {
+      "key": "rider_id",
+      "value": ""
+    },
+    {
+      "key": "restaurant_id",
+      "value": ""
+    },
+    {
+      "key": "menu_item_id",
+      "value": ""
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    },
+    {
+      "key": "BASE_URL",
+      "value": ""
+    },
+    {
+      "key": "SQTA-KEY-2",
+      "value": ""
+    },
+    {
+      "key": "X-STQA-KEY",
+      "value": ""
+    },
+    {
+      "key": "X-STQA-KEY2",
+      "value": ""
+    },
+    {
+      "key": "{{baerer token}}",
+      "value": ""
+    },
+    {
+      "key": "baerer token",
+      "value": ""
+    }
+  ]
+}

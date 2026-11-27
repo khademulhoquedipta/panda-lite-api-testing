@@ -1,0 +1,6 @@
+{
+  "name": "Di Restaurant",
+  "email": "{{restro_email}}",
+  "password": "pass123",
+  "role": "restaurant"
+}
